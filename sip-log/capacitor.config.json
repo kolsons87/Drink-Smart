@@ -1,0 +1,19 @@
+{
+  "appId": "com.drinksmart.app",
+  "appName": "Drink Smart",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#0e0f14"
+  },
+  "plugins": {
+    "CapacitorHealth": {
+      "healthShareUsageDescription": "Drink Smart reads your steps, sleep, and heart rate to auto-fill your recovery data the morning after.",
+      "healthUpdateUsageDescription": "Drink Smart does not write health data."
+    }
+  }
+}

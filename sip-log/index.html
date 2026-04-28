@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Drink Smart</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/css/main.css">
+</head>
+<body class="nav-fab">
+<div id="app-content">
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-logo">🍹</div>
+  <div class="auth-title" style="font-family:'Comfortaa',var(--font);font-weight:700;font-size:36px;letter-spacing:-1px;">Drink Smart</div>
+  <div class="auth-sub">Track, analyze, and optimize your social life.</div>
+  <div class="auth-badge">☁️ Cloud sync · Friend leaderboards · Wearable data</div>
+  <div class="auth-form">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="authTab('signin')" id="at-signin">Sign in</button>
+      <button class="auth-tab" onclick="authTab('signup')" id="at-signup">Create account</button>
+    </div>
+    <div class="auth-input-wrap">
+      <label>Email</label>
+      <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="auth-input-wrap">
+      <label>Password</label>
+      <input type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div class="auth-input-wrap" id="auth-name-wrap" style="display:none;">
+      <label>Display name</label>
+      <input type="text" id="auth-name" placeholder="How friends will see you">
+    </div>
+    <button class="auth-btn" onclick="doAuth()" id="auth-btn">Sign in</button>
+    <div class="auth-err" id="auth-err"></div>
+    <button class="auth-guest" onclick="guestMode()">Continue without account →</button>
+    <div style="font-size:11px;color:var(--text2);text-align:center;margin-top:16px;line-height:1.6;">An account enables cloud backup, friend sync,<br>and wearable integrations. Free forever.</div>
+  </div>
+</div>
+
+<!-- sync bar removed — localStorage only -->
+
+<div class="app">
+<div class="header">
+  <div><div class="app-name">Drink Smart</div><div class="app-sub">Great nights. Better mornings.</div></div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="live-pip" id="live-pip"></div>
+    <div class="user-chip" onclick="go('profile')">
+      <div class="user-avatar" id="user-avatar">?</div>
+      <span id="uname">profile</span>
+    </div>
+  </div>
+</div>
+
+<!-- SESSION -->
+<div id="tab-session" class="section active">
+  <div id="start-screen" class="start-screen">
+    <div class="start-logo" style="margin-bottom:12px;">🍺</div>
+    <div style="font-family:'Comfortaa',var(--font);font-size:16px;font-weight:400;color:var(--text3);letter-spacing:.5px;margin-bottom:4px;">Ready to</div>
+    <div style="font-family:'Comfortaa',var(--font);font-size:38px;font-weight:700;color:var(--text0);letter-spacing:-1px;margin-bottom:20px;">Drink Smart</div>
+    <!-- Live / Backlog toggle -->
+    <div style="display:flex;gap:0;border:1px solid var(--border-md);border-radius:var(--radius-pill);overflow:hidden;margin-bottom:18px;width:100%;max-width:280px;">
+      <button id="mode-live" onclick="setSessionMode('live')"
+        style="flex:1;padding:10px 0;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);background:var(--purple);color:#fff;transition:all .15s;">
+        📍 Live
+      </button>
+      <button id="mode-backlog" onclick="setSessionMode('backlog')"
+        style="flex:1;padding:10px 0;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);background:var(--bg3);color:var(--text2);transition:all .15s;">
+        📅 Past night
+      </button>
+    </div>
+    <div class="start-sub" id="start-mode-desc">Track drinks, food &amp; hydration in real time.</div>
+    <button id="continue-session-btn" onclick="startSession()" style="display:none;width:100%;max-width:280px;padding:14px;border-radius:var(--radius);border:2px solid var(--teal);background:var(--teal);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:var(--font);margin-bottom:10px;">▶ Continue Current Session</button>
+    <button class="btn-start" onclick="confirmNew()">Start New Session</button>
+    <button style="background:none;border:1px solid var(--border-md);border-radius:var(--radius);padding:12px 32px;font-size:14px;font-weight:600;color:var(--teal);cursor:pointer;font-family:var(--font);margin-top:10px;" onclick="openGoalModal()">🎯 Set a Goal First</button>
+
+    <div class="hint-link" onclick="go('history')">View past sessions →</div>
+  </div>
+  <div id="live-form" style="display:none;">
+    <!-- Back to start screen (visible when session is live) -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;">
+      <button onclick="showSessionMenu()" style="background:none;border:none;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:5px;padding:6px 0;">← Menu</button>
+      <div style="display:flex;gap:8px;">
+        <button onclick="closeSession()" style="background:var(--teal-dim);border:1px solid var(--teal);color:var(--teal);border-radius:var(--radius-pill);padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);">Close Session</button>
+        <button onclick="cancelSession()" style="background:none;border:1px solid var(--border-md);color:var(--text2);border-radius:var(--radius-pill);padding:6px 12px;font-size:12px;cursor:pointer;font-family:var(--font);">Discard</button>
+      </div>
+    </div>
+    <div id="active-banner" style="display:none;"></div>
+    <div id="goal-check-wrap"></div>
+
+    <!-- ① DATE & TIME — compact single line -->
+    <div class="card" style="padding:8px 12px;">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;">
+        <input type="date" id="log-date" onchange="autoSave()" style="flex:0 1 130px;min-width:0;margin:0;padding:6px 8px;font-size:12px;">
+        <input type="time" id="log-start" onchange="autoSave()" style="flex:0 0 88px;margin:0;padding:6px 8px;font-size:12px;">
+        <span style="font-size:10px;color:var(--text3);flex-shrink:0;">→</span>
+        <input type="time" id="log-end" onchange="autoSave()" style="flex:0 0 88px;margin:0;padding:6px 8px;font-size:12px;">
+      </div>
+    </div>
+
+    <!-- ② DRINKS -->
+    <div class="card" style="padding:14px 14px 16px;">
+      <div class="card-title amber" style="margin-bottom:12px;">🍹 Drinks</div>
+      <div id="drink-chips" style="display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none;"></div>
+      <div id="drink-control" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div id="dc-name" style="font-size:16px;font-weight:700;color:var(--purple);"></div>
+            <div id="dc-detail" style="font-size:11px;color:var(--text2);margin-top:2px;"></div>
+          </div>
+          <button id="dc-edit-btn" style="font-size:12px;padding:5px 12px;border-radius:var(--radius-pill);border:1px solid var(--border-md);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:var(--font);">✏️ Details</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;">
+          <button class="chip-step-btn" id="dc-minus" onclick="if(_activeChip)adjDrink(_activeChip,-1)" style="width:56px;height:56px;border-radius:50%;border:2px solid var(--border-md);background:var(--bg2);font-size:26px;cursor:pointer;color:var(--text0);display:flex;align-items:center;justify-content:center;">−</button>
+          <div style="text-align:center;">
+            <div id="dc-count" style="font-size:48px;font-weight:800;color:var(--text0);line-height:1;">0</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px;">drinks</div>
+          </div>
+          <button class="chip-step-btn" id="dc-plus" onclick="if(_activeChip)adjDrink(_activeChip,1)" style="width:56px;height:56px;border-radius:50%;border:2px solid var(--purple);background:var(--purple);font-size:26px;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;">+</button>
+        </div>
+        <div id="dc-entries" style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;display:none;"></div>
+      </div>
+      <div style="font-size:13px;color:var(--text2);font-weight:600;padding-top:12px;border-top:1px solid var(--border);margin-top:4px;">
+        Total <span id="total-drinks-display" style="color:var(--text0);font-size:18px;font-weight:800;">0</span> drinks
+      </div>
+    </div>
+
+    <!-- ③ WATER -->
+    <div class="card" style="padding:12px 14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:18px;">💧</span>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text1);">Water</div>
+            <div style="font-size:11px;color:var(--text2);">glasses</div>
+          </div>
+        </div>
+        <div class="stepper"><button class="step-btn" onclick="adjLive('water',-1)">−</button><span class="step-val" id="v-water">0</span><button class="step-btn" onclick="adjLive('water',1)">+</button></div>
+      </div>
+    </div>
+
+    <!-- ④ VENUES -->
+    <div class="card" style="padding:12px 14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:18px;">📍</span>
+          <div style="font-size:13px;font-weight:700;color:var(--text1);">Venues</div>
+        </div>
+        <div class="stepper" style="gap:8px;">
+          <button class="step-btn" onclick="adjLive('bars',-1)" style="width:36px;height:36px;font-size:18px;">−</button>
+          <span class="step-val" id="v-bars" style="font-size:16px;min-width:24px;">0</span>
+          <button class="step-btn" onclick="adjLive('bars',1)" style="width:36px;height:36px;font-size:18px;">+</button>
+        </div>
+      </div>
+      <div class="venue-grid">
+        <button class="venue-btn" data-v="Bar" onclick="togVenue(this)">🍺 Bar</button>
+        <button class="venue-btn" data-v="Pre-game" onclick="togVenue(this)">🏠 Pre-game</button>
+        <button class="venue-btn" data-v="House party" onclick="togVenue(this)">🎉 House party</button>
+        <button class="venue-btn" data-v="Golf course" onclick="togVenue(this)">⛳ Golf</button>
+        <button class="venue-btn" data-v="Concert" onclick="togVenue(this)">🎵 Concert</button>
+        <button class="venue-btn" data-v="Restaurant" onclick="togVenue(this)">🍽️ Restaurant</button>
+        <button class="venue-btn" data-v="Family event" onclick="togVenue(this)">👨‍👩‍👧 Family</button>
+        <button class="venue-btn" data-v="Sporting event" onclick="togVenue(this)">🏟️ Sports</button>
+        <button class="venue-btn" data-v="Rooftop/patio" onclick="togVenue(this)">🌇 Rooftop</button>
+        <button class="venue-btn" data-v="Other" onclick="togVenue(this)">✏️ Other</button>
+      </div>
+      <div class="other-wrap" id="other-wrap"><input type="text" id="venue-other" placeholder="Describe venue…" oninput="autoSave()"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="io-btn" data-io="Indoor" onclick="selIO(this)">🏠 Indoor</button>
+        <button class="io-btn" data-io="Outdoor" onclick="selIO(this)">🌳 Outdoor</button>
+        <button class="io-btn" data-io="Both" onclick="selIO(this)">✨ Both</button>
+      </div>
+    </div>
+
+    <!-- ⑤ FOOD -->
+    <div class="card">
+      <div class="card-title amber">🍔 Food</div>
+      <div class="food-block">
+        <div class="food-block-header"><div><div class="food-block-title">Before</div><div style="font-size:11px;color:var(--text2);">Meal before first drink</div></div><div class="food-val-pill" id="fb-lbl">nothing</div></div>
+        <div class="food-sl-row"><span class="food-sl-end">nothing</span><input type="range" min="0" max="4" step="1" value="0" id="food-before" oninput="updFood('food-before','fb-lbl');autoSave()"><span class="food-sl-end">feast</span></div>
+      </div>
+      <div class="food-block">
+        <div class="food-block-header"><div><div class="food-block-title">During</div><div style="font-size:11px;color:var(--text2);">Bar food, snacks</div></div><div class="food-val-pill" id="fd-lbl">nothing</div></div>
+        <div class="food-sl-row"><span class="food-sl-end">nothing</span><input type="range" min="0" max="4" step="1" value="0" id="food-during" oninput="updFood('food-during','fd-lbl');autoSave()"><span class="food-sl-end">feast</span></div>
+      </div>
+
+    </div>    <!-- ⑩ SPECIAL EVENT -->
+    <div class="card" style="padding:12px 14px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span style="font-size:18px;">🎉</span>
+        <div style="font-size:13px;font-weight:700;color:var(--text1);">Special event? <span style="font-size:11px;font-weight:400;color:var(--text2);">(optional)</span></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;" id="event-chips">
+        <button class="event-chip" data-e="Birthday" onclick="togEvent(this)">🎂 Birthday</button>
+        <button class="event-chip" data-e="Graduation" onclick="togEvent(this)">🎓 Graduation</button>
+        <button class="event-chip" data-e="Holiday" onclick="togEvent(this)">🎄 Holiday</button>
+        <button class="event-chip" data-e="Wedding" onclick="togEvent(this)">💍 Wedding</button>
+        <button class="event-chip" data-e="Game day" onclick="togEvent(this)">🏈 Game day</button>
+        <button class="event-chip" data-e="Date night" onclick="togEvent(this)">🌹 Date night</button>
+        <button class="event-chip" data-e="Work event" onclick="togEvent(this)">💼 Work event</button>
+        <button class="event-chip" data-e="Festival" onclick="togEvent(this)">🎪 Festival</button>
+        <button class="event-chip" data-e="Other" onclick="togEvent(this)">✏️ Other</button>
+      </div>
+      <input type="text" id="event-notes" placeholder="Add event note…" oninput="autoSave()" style="display:none;">
+    </div>
+
+    <!-- hidden cal fields — kept for data compat, not shown to user -->
+    <div style="display:none;">
+      <input type="number" id="cal-before" value="0">
+      <input type="number" id="cal-during" value="0">
+      <input type="number" id="cal-after" value="0">
+    </div>
+
+    <!-- BAC ESTIMATOR — after food so it reflects drinks + food logged -->
+    <div id="bac-ticker-wrap"></div>
+
+    <!-- ⑥ PEOPLE -->
+    <div class="card" style="padding:12px 14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:18px;">👥</span>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text1);">People</div>
+            <div style="font-size:11px;color:var(--text2);">including you</div>
+          </div>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" onclick="adjPeople(-1)">−</button>
+          <input type="number" id="v-people" value="1" min="1" max="50" style="width:60px;text-align:center;padding:6px 4px;font-size:14px;" oninput="peopleCount=parseInt(this.value)||1;debounce()">
+          <button class="step-btn" onclick="adjPeople(1)">+</button>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">Tag friends (optional)</div>
+      <div id="friend-tag-grid" class="friend-tag-grid"><div style="font-size:12px;color:var(--text2);">No friends added yet — go to Friends tab →</div></div>
+    </div>
+
+    <!-- ⑦ STEPS (optional) -->
+    <div class="card" style="padding:12px 14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:18px;">👟</span>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text2);">Steps <span style="font-weight:400;font-size:11px;">(optional)</span></div>
+            <div style="font-size:11px;color:var(--text2);">from watch / health app</div>
+          </div>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" onclick="adjSteps(-500)">−</button>
+          <input type="number" id="v-steps" value="0" min="0" max="99999" style="width:72px;text-align:center;padding:6px 4px;font-size:14px;" oninput="debounce()">
+          <button class="step-btn" onclick="adjSteps(500)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑧ BAC READINGS (optional) -->
+    <div class="card">
+      <div class="card-title" style="color:var(--text2);">🩺 BAC Readings <span style="font-size:10px;font-weight:400;">(optional)</span></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;font-weight:500;">Add timed readings throughout the session</div>
+      <div class="bac-entry">
+        <div><label>Time</label><input type="time" id="bac-time"></div>
+        <div><label>BAC</label><input type="number" id="bac-val" placeholder="0.08" step="0.001" min="0" max="0.4"></div>
+        <button class="bac-add" onclick="addBAC()">+ Add</button>
+      </div>
+      <div id="bac-list"></div>
+    </div>
+
+    <!-- ⑨ HEART RATE (optional) -->
+    <div class="card">
+      <div class="card-title" style="color:var(--text2);">❤️ Heart Rate <span style="font-size:10px;font-weight:400;">(optional)</span></div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;font-weight:500;">Log your heart rate throughout the session — useful for recovery correlation.</div>
+      <div class="bac-entry">
+        <div><label>Time</label><input type="time" id="hr-time"></div>
+        <div><label>BPM</label><input type="number" id="hr-val" placeholder="72" step="1" min="30" max="220"></div>
+        <button class="bac-add" onclick="addHR()">+ Add</button>
+      </div>
+      <div id="hr-list"></div>
+    </div>
+
+    <button class="btn-primary" onclick="closeSession()">Close Session &amp; Log Recovery Later</button>
+    <button class="btn-secondary" onclick="confirmNew()">Start a New Session</button>
+    <button style="width:100%;padding:13px;font-size:14px;font-weight:600;border-radius:var(--radius);border:none;background:none;cursor:pointer;color:var(--text2);margin-top:4px;font-family:var(--font);" onclick="cancelSession()">Cancel &amp; Discard Session</button>
+    <div class="divider"></div>
+  </div>
+</div>
+
+<!-- RECOVERY -->
+<div id="tab-recovery" class="section">
+  <div id="recovery-no-session-msg" style="display:none;padding:32px 16px;text-align:center;">
+    <div style="font-size:40px;margin-bottom:12px;">😴</div>
+    <div style="font-size:16px;font-weight:700;color:var(--text1);margin-bottom:8px;">No sessions need recovery</div>
+    <div style="font-size:13px;color:var(--text2);">Close a session tonight and come back tomorrow to log how you feel.</div>
+  </div>
+  <div id="recovery-pending-banner" style="display:none;"></div>
+  <div id="recovery-success" style="display:none;"></div>
+  <div id="recovery-entry-wrap">
+  <div class="card" style="background:rgba(155,140,255,.05);border-color:rgba(155,140,255,.2);">
+    <div class="card-title purple">🔗 Linked Session</div>
+    <div id="linked-session"><div class="empty">No session to link.<br>Log a session first.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title amber">🌮 Late-night food <span style="font-size:10px;font-weight:400;color:var(--text2);">(end of session)</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-size:11px;color:var(--text2);">nothing</span>
+      <div class="food-val-pill" id="fa-lbl">nothing</div>
+      <span style="font-size:11px;color:var(--text2);">feast</span>
+    </div>
+    <input type="range" min="0" max="4" step="1" value="0" id="food-after" oninput="updFood('food-after','fa-lbl');autoSave();" style="width:100%;touch-action:pan-x;">
+  </div>
+
+  <div class="card">
+    <div class="card-title amber">😵 Hangover Severity</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:6px;">0 = no hangover. If 0, no further recovery info needed.</div>
+    <div class="h-scale">
+      <button class="h-btn" data-v="0" onclick="selHang(0)">0<span>none</span></button>
+      <button class="h-btn" data-v="1" onclick="selHang(1)">1<span>mild</span></button>
+      <button class="h-btn" data-v="2" onclick="selHang(2)">2<span>ok</span></button>
+      <button class="h-btn" data-v="3" onclick="selHang(3)">3<span>rough</span></button>
+      <button class="h-btn" data-v="4" onclick="selHang(4)">4<span>bad</span></button>
+      <button class="h-btn" data-v="5" onclick="selHang(5)">5<span>awful</span></button>
+    </div>
+  </div>
+  <div id="recovery-detail" style="display:none;">
+    <div class="card">
+      <div class="card-title red">🤢 Symptoms — tap to rank severity</div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Tap to select. Tap again to re-rank. Most severe = #1.</div>
+      <div class="symptom-grid" id="symptom-grid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title purple">😴 Sleep Quality Last Night</div>
+      <div class="sleep-grid">
+        <button class="sleep-btn" data-s="1" onclick="selSleep(1)">😩<span>terrible</span></button>
+        <button class="sleep-btn" data-s="2" onclick="selSleep(2)">😕<span>poor</span></button>
+        <button class="sleep-btn" data-s="3" onclick="selSleep(3)">😐<span>ok</span></button>
+        <button class="sleep-btn" data-s="4" onclick="selSleep(4)">🙂<span>good</span></button>
+        <button class="sleep-btn" data-s="5" onclick="selSleep(5)">😴<span>great</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title teal">💊 Remedies Tried</div>
+      <div class="remedy-grid">
+        <button class="remedy-pill" data-r="Greasy food" onclick="togR(this)">🍟 Greasy food</button>
+        <button class="remedy-pill" data-r="Electrolytes" onclick="togR(this)">⚡ Electrolytes</button>
+        <button class="remedy-pill" data-r="Coffee" onclick="togR(this)">☕ Coffee</button>
+        <button class="remedy-pill" data-r="More sleep" onclick="togR(this)">😴 More sleep</button>
+        <button class="remedy-pill" data-r="Ibuprofen" onclick="togR(this)">💊 Ibuprofen</button>
+        <button class="remedy-pill" data-r="Tylenol" onclick="togR(this)">💊 Tylenol</button>
+        <button class="remedy-pill" data-r="Cold shower" onclick="togR(this)">🚿 Cold shower</button>
+        <button class="remedy-pill" data-r="Hair of dog" onclick="togR(this)">🍺 Hair of dog</button>
+        <button class="remedy-pill" data-r="Exercise" onclick="togR(this)">🏃 Exercise</button>
+        <button class="remedy-pill" data-r="IV drip" onclick="togR(this)">💉 IV drip</button>
+        <button class="remedy-pill" data-r="Pedialyte" onclick="togR(this)">🧃 Pedialyte</button>
+        <button class="remedy-pill" data-r="Vitamins" onclick="togR(this)">🌿 Vitamins</button>
+        <button class="remedy-pill" data-r="Toast/crackers" onclick="togR(this)">🍞 Toast</button>
+        <button class="remedy-pill" data-r="Nap" onclick="togR(this)">🛌 Nap</button>
+        <button class="remedy-pill" data-r="Zofran" onclick="togR(this)">💊 Zofran</button>
+        <button class="remedy-pill" data-r="Water" onclick="togR(this)">💧 Water</button>
+        <button class="remedy-pill" data-r="Caffeine" onclick="togR(this)">⚡ Caffeine</button>
+        <button class="remedy-pill" data-r="Banana/potassium" onclick="togR(this)">🍌 Banana</button>
+        <button class="remedy-pill" data-r="Gatorade" onclick="togR(this)">🥤 Gatorade</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title teal">📊 Remedy Effectiveness</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:7px;font-weight:600;"><span>Did nothing</span><span id="eff-lbl" style="color:var(--text0);font-family:var(--mono);">5 / 10</span><span>Fully cured</span></div>
+      <input type="range" min="0" max="10" step="1" value="5" id="eff-sl" oninput="updEffLbl(this.value);saveRecState()" style="width:100%;display:block;margin:8px 0;">
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--text2);">👟 Next Day Steps (optional)</div>
+      <div class="field-row"><div style="font-size:12px;color:var(--text2);">Steps on recovery day</div><div class="stepper"><button class="step-btn" onclick="adjRSteps(-500)">−</button><span class="step-val" id="v-rsteps" style="min-width:52px;font-size:13px;">0</span><button class="step-btn" onclick="adjRSteps(500)">+</button></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--text2);">📝 Notes</div>
+      <textarea id="rec-notes" placeholder="How you felt, what helped, anything else…" oninput="saveRecState()"></textarea>
+      <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:var(--text0);">😄 How much fun was it?</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px;">Separate from hangover — how much did you enjoy the night?</div>
+          </div>
+          <div class="food-val-pill" id="fun-lbl" style="min-width:64px;color:var(--purple);">—</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="fun-btn" data-v="1" onclick="selFun(1)">1<span>meh</span></button>
+          <button class="fun-btn" data-v="2" onclick="selFun(2)">2<span>ok</span></button>
+          <button class="fun-btn" data-v="3" onclick="selFun(3)">3<span>good</span></button>
+          <button class="fun-btn" data-v="4" onclick="selFun(4)">4<span>great</span></button>
+          <button class="fun-btn" data-v="5" onclick="selFun(5)">5<span>epic</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--red);">❤️ Resting Heart Rate (optional)</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;">Your resting HR the morning after — an objective hangover indicator. Elevated HR = your body is still recovering.</div>
+      <div class="field-row">
+        <div>
+          <div class="field-label">Morning resting HR</div>
+          <div class="field-sub">BPM when you first wake up</div>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" onclick="adjRecHR(-1)">−</button>
+          <input type="number" id="v-rec-hr" placeholder="—" min="45" max="220" style="width:64px;text-align:center;padding:6px 4px;font-size:14px;" oninput="rec.recHR=parseInt(this.value)||null;ls('sl_r',rec)">
+          <button class="step-btn" onclick="adjRecHR(1)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title amber">⏱️ Hangover Duration (optional)</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">When did you wake up feeling rough, and when did it pass?</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div><div class="input-label">Wake-up time</div><input type="time" id="hang-wake" oninput="saveRecState()"></div>
+      <div><div class="input-label">Feeling OK by</div><input type="time" id="hang-end" oninput="saveRecState()"></div>
+    </div>
+  </div>
+  <button class="btn-primary" id="save-recovery-btn" onclick="saveRecovery()" style="margin-bottom:16px;">Save Recovery</button>
+  </div>
+  <div class="divider"></div>
+</div>
+
+<!-- STATS -->
+<div id="tab-stats" class="section">
+
+  <!-- HERO: Recovery Score -->
+  <div class="card" style="padding:20px 16px 16px;">
+
+    <!-- Filter row: 5 evenly spaced pills in one line -->
+    <div style="display:flex;gap:5px;margin-bottom:18px;">
+      <button class="rec-filter-btn" id="rf-all"     onclick="setRecFilter('all')"     style="flex:1;padding:6px 0;border-radius:var(--radius-pill);border:1px solid var(--border-md);background:var(--bg3);color:var(--text2);font-size:10px;font-weight:700;cursor:pointer;font-family:var(--font);">All</button>
+      <button class="rec-filter-btn" id="rf-30"      onclick="setRecFilter('30')"      style="flex:1;padding:6px 0;border-radius:var(--radius-pill);border:1px solid var(--border-md);background:var(--bg3);color:var(--text2);font-size:10px;font-weight:700;cursor:pointer;font-family:var(--font);">30d</button>
+      <button class="rec-filter-btn" id="rf-90"      onclick="setRecFilter('90')"      style="flex:1;padding:6px 0;border-radius:var(--radius-pill);border:1px solid var(--border-md);background:var(--bg3);color:var(--text2);font-size:10px;font-weight:700;cursor:pointer;font-family:var(--font);">90d</button>
+      <button class="rec-filter-btn" id="rf-session" onclick="setRecFilter('session')" style="flex:1;padding:6px 0;border-radius:var(--radius-pill);border:1px solid var(--border-md);background:var(--bg3);color:var(--text2);font-size:10px;font-weight:700;cursor:pointer;font-family:var(--font);">Session</button>
+      <button class="rec-filter-btn" id="rf-custom"  onclick="setRecFilter('custom')"  style="flex:1;padding:6px 0;border-radius:var(--radius-pill);border:1px solid var(--border-md);background:var(--bg3);color:var(--text2);font-size:10px;font-weight:700;cursor:pointer;font-family:var(--font);">Range</button>
+    </div>
+
+    <div id="rec-session-picker" style="display:none;margin-bottom:12px;">
+      <select id="rec-session-select" onchange="applySessionFilter()" style="width:100%;padding:8px;border-radius:var(--radius-sm);border:1px solid var(--border-md);background:var(--bg2);color:var(--text1);font-family:var(--font);font-size:13px;"><option value="">Select a session…</option></select>
+    </div>
+    <div id="rec-date-picker" style="display:none;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap;">
+      <input type="date" id="rec-date-from" onchange="updateRecoveryScoreRing()" style="flex:1;min-width:120px;font-size:13px;padding:6px 8px;">
+      <span style="font-size:12px;color:var(--text2);">→</span>
+      <input type="date" id="rec-date-to" onchange="updateRecoveryScoreRing()" style="flex:1;min-width:120px;font-size:13px;padding:6px 8px;">
+    </div>
+
+    <!-- Centered ring with Whoop-style glow backdrop -->
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:20px;">
+      <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;">
+        <!-- Glow halo behind ring -->
+        <div style="position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,160,.15) 0%,transparent 70%);pointer-events:none;"></div>
+        <!-- Outer decorative arc (static, dark) -->
+        <svg width="148" height="148" viewBox="0 0 148 148" style="position:absolute;pointer-events:none;">
+          <circle cx="74" cy="74" r="68" fill="none" stroke="rgba(45,212,160,.08)" stroke-width="12"/>
+          <!-- tick marks at 12 positions -->
+          <g stroke="rgba(45,212,160,.25)" stroke-width="1.5" stroke-linecap="round">
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(0 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(30 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(60 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(90 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(120 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(150 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(180 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(210 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(240 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(270 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(300 74 74)"/>
+            <line x1="74" y1="10" x2="74" y2="18" transform="rotate(330 74 74)"/>
+          </g>
+        </svg>
+        <!-- Main score ring -->
+        <div class="score-ring" id="rec-ring" style="width:120px;height:120px;position:relative;z-index:1;">
+          <svg class="score-ring-svg" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="38" fill="none" stroke="#1a2230" stroke-width="6"/>
+            <circle id="rec-arc" cx="45" cy="45" r="38" fill="none" stroke="#2dd4a0" stroke-width="6" stroke-dasharray="238.8" stroke-dashoffset="238.8" stroke-linecap="round" transform="rotate(-90 45 45)" style="transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 4px rgba(45,212,160,.6));"/>
+          </svg>
+          <div class="score-inner">
+            <div class="score-num" id="rec-score-num" style="font-size:32px;font-weight:900;letter-spacing:-1px;">—</div>
+            <div class="score-denom" style="font-size:10px;">/100</div>
+          </div>
+        </div>
+      </div>
+      <div id="rec-score-desc" style="font-size:12px;color:var(--text2);line-height:1.5;margin-top:10px;text-align:center;">Recovery Score</div>
+      <div id="rec-score-sub" style="font-size:11px;color:var(--text3);margin-top:3px;text-align:center;"></div>
+    </div>
+
+    <!-- 4 stat tiles below ring -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;">
+      <div style="background:var(--bg2);border-radius:var(--radius-sm);padding:8px 4px;text-align:center;">
+        <div style="font-size:9px;color:var(--text2);font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em;">Sessions</div>
+        <div style="font-size:20px;font-weight:800;color:var(--text0);line-height:1;" id="s-count">0</div>
+      </div>
+      <div style="background:var(--bg2);border-radius:var(--radius-sm);padding:8px 4px;text-align:center;">
+        <div style="font-size:9px;color:var(--text2);font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em;">Avg drinks</div>
+        <div style="font-size:20px;font-weight:800;color:var(--amber);line-height:1;" id="s-drinks">—</div>
+      </div>
+      <div style="background:var(--bg2);border-radius:var(--radius-sm);padding:8px 4px;text-align:center;">
+        <div style="font-size:9px;color:var(--text2);font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em;">Avg hang</div>
+        <div style="font-size:20px;font-weight:800;color:var(--red);line-height:1;" id="s-hang">—</div>
+      </div>
+      <div style="background:var(--bg2);border-radius:var(--radius-sm);padding:8px 4px;text-align:center;">
+        <div style="font-size:9px;color:var(--text2);font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em;">Hydration</div>
+        <div style="font-size:20px;font-weight:800;color:var(--teal);line-height:1;" id="s-hyd">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERSONAL CLIFF — single most actionable number -->
+  <div class="card" style="border-color:rgba(255,90,90,.2);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div class="card-title red" style="margin-bottom:0;">🏔️ Your Cliff</div>
+      <span style="font-size:10px;color:var(--text2);">where nights turn rough</span>
+    </div>
+    <div id="cliff-card-body"><div class="empty" style="padding:4px 0;">Log sessions with recovery to see your cliff.</div></div>
+  </div>
+
+  <!-- RISK FLAGS — only shown when there's something to flag -->
+  <div class="card" id="risk-flags-card" style="border-color:rgba(255,90,90,.15);display:none;">
+    <div class="card-title red" style="margin-bottom:10px;">⚠️ Watch Out</div>
+    <div id="risk-flags"></div>
+  </div>
+
+  <!-- EXPLORE — everything else in one collapsible group -->
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('insights')" style="padding:14px 16px;">
+      <div class="card-title purple" style="margin-bottom:0;">🔍 Key Insights</div>
+      <span class="chev">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="insights-body" style="padding:0 16px 16px;">
+      <div style="height:8px;"></div>
+      <div class="kpi-row"><span class="kpi-name">Most common drink</span><span class="kpi-val" id="ins-common">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Worst drink for hangovers</span><span class="kpi-val" id="ins-worst-drink" style="color:var(--red);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Drinks before it gets rough</span><span class="kpi-val" id="ins-hang-threshold" style="color:var(--amber);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Worst night (drinks)</span><span class="kpi-val" id="ins-worst-drinks" style="color:var(--red);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Best recovery remedy</span><span class="kpi-val" id="ins-remedy" style="color:var(--teal);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Roughest venue</span><span class="kpi-val" id="ins-venue" style="color:var(--amber);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Best day of week</span><span class="kpi-val" id="ins-best-day" style="color:var(--teal);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Riskiest day of week</span><span class="kpi-val" id="ins-worst-day" style="color:var(--red);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Top hangover symptom</span><span class="kpi-val" id="ins-symptom" style="color:var(--red);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Peak BAC hour</span><span class="kpi-val" id="ins-peak-hour" style="color:var(--purple);">—</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('kpis')" style="padding:14px 16px;">
+      <div class="card-title amber" style="margin-bottom:0;">📈 All Stats</div>
+      <span class="chev">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="kpis-body" style="padding:0 16px 16px;">
+      <div style="height:8px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
+        <div style="background:var(--bg2);border-radius:var(--radius-sm);padding:8px 10px;"><div style="font-size:10px;color:var(--text2);margin-bottom:2px;">Drinks/hr</div><div style="font-size:16px;font-weight:800;color:var(--amber);" id="s-dph">—</div></div>
+        <div style="background:var(--bg2);border-radius:var(--radius-sm);padding:8px 10px;"><div style="font-size:10px;color:var(--text2);margin-bottom:2px;">Avg BAC end</div><div style="font-size:16px;font-weight:800;color:var(--purple);" id="s-bac-end">—</div></div>
+        <div style="background:var(--bg2);border-radius:var(--radius-sm);padding:8px 10px;"><div style="font-size:10px;color:var(--text2);margin-bottom:2px;">Avg venues</div><div style="font-size:16px;font-weight:800;color:var(--teal);" id="s-venues">—</div></div>
+        <div style="background:var(--bg2);border-radius:var(--radius-sm);padding:8px 10px;"><div style="font-size:10px;color:var(--text2);margin-bottom:2px;">Sugary %</div><div style="font-size:16px;font-weight:800;color:var(--amber);" id="s-sugary">—</div></div>
+      </div>
+      <div class="kpi-row"><span class="kpi-name">Avg drinks/session</span><span class="kpi-val" id="kpi-dpses">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Avg drinks/hour</span><span class="kpi-val" id="kpi-dph">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Avg session length</span><span class="kpi-val" id="kpi-dur">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Avg venues/session</span><span class="kpi-val" id="kpi-venues">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Est. BAC at session end</span><span class="kpi-val" id="kpi-bac-end" style="color:var(--purple);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Avg peak BAC (logged)</span><span class="kpi-val" id="kpi-bac">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">BAC → hangover r</span><span class="kpi-val" id="kpi-bac-hang">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Hydration ratio</span><span class="kpi-val" id="kpi-hyd">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Food before (avg)</span><span class="kpi-val" id="kpi-fb">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Food during (avg)</span><span class="kpi-val" id="kpi-fd">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Food after (avg)</span><span class="kpi-val" id="kpi-fa">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Sugary drinks %</span><span class="kpi-val" id="kpi-sugary" style="color:var(--amber);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Avg sleep quality</span><span class="kpi-val" id="kpi-sleep">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Avg hangover duration</span><span class="kpi-val" id="kpi-hang-dur" style="color:var(--red);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Avg steps (session day)</span><span class="kpi-val" id="kpi-steps">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Remedy effectiveness</span><span class="kpi-val" id="kpi-eff">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Avg peak HR (session)</span><span class="kpi-val" id="kpi-hr-peak" style="color:var(--red);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">Avg morning HR</span><span class="kpi-val" id="kpi-hr-morning" style="color:var(--red);">—</span></div>
+      <div class="kpi-row"><span class="kpi-name">HR → hangover r</span><span class="kpi-val" id="kpi-hr-hang">—</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('kris')" style="padding:14px 16px;">
+      <div class="card-title red" style="margin-bottom:0;">📉 KRIs</div>
+      <span class="chev">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="kris-body" style="padding:0 16px 16px;">
+      <div style="height:8px;"></div>
+      <div id="kri-grid" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('hangbyd')" style="padding:14px 16px;">
+      <div style="display:flex;align-items:center;gap:10px;flex:1;">
+        <div class="card-title red" style="margin-bottom:0;">🤕 Hangover by Drink Count</div>
+        <button id="hang-view-toggle" onclick="event.stopPropagation();toggleHangView()" style="font-size:10px;padding:3px 9px;border-radius:var(--radius-pill);border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:var(--font);font-weight:600;flex-shrink:0;">Graph</button>
+      </div>
+      <span class="chev">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="hangbyd-body" style="padding:0 16px 16px;">
+      <div style="height:8px;"></div>
+      <div id="hang-by-drinks"><div class="empty">Need sessions with hangover logged.</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('sleepbyd')" style="padding:14px 16px;">
+      <div class="card-title teal" style="margin-bottom:0;">😴 Sleep by Drink Count</div>
+      <span class="chev">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="sleepbyd-body" style="padding:0 16px 16px;">
+      <div style="height:8px;"></div>
+      <div id="sleep-by-drinks"><div class="empty">Need sessions with sleep logged.</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('gameplan')" style="padding:14px 16px;">
+      <div class="card-title teal" style="margin-bottom:0;">🗺️ Game Plan</div>
+      <span class="chev">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="gameplan-body" style="padding:0 16px 16px;">
+      <div style="height:8px;"></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:14px;" id="guide-basis">Based on your profile &amp; history.</div>
+      <div class="guide-timeline" id="guide-timeline"><div class="empty" style="padding:8px 0;">Set your weight in Profile to get a personalized guide.</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('predictor')" style="padding:14px 16px;">
+      <div class="card-title amber" style="margin-bottom:0;">🔮 Hangover Predictor</div>
+      <span class="chev">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="predictor-body" style="padding:0 16px 16px;">
+      <div style="height:8px;"></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">Enter tonight's plan to predict your hangover.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div><div class="input-label">Planned drinks</div><input type="number" id="pred-drinks" min="0" max="30" placeholder="e.g. 4" oninput="runPredictor()" style="width:100%;box-sizing:border-box;"></div>
+        <div><div class="input-label">Hours out</div><input type="number" id="pred-hours" min="0.5" max="12" step="0.5" placeholder="e.g. 3" oninput="runPredictor()" style="width:100%;box-sizing:border-box;"></div>
+        <div><div class="input-label">Food before</div><select id="pred-food" onchange="runPredictor()" style="width:100%;"><option value="0">None</option><option value="1">Snack</option><option value="2" selected>Moderate</option><option value="3">Full meal</option><option value="4">Feast</option></select></div>
+        <div><div class="input-label">Water glasses</div><input type="number" id="pred-water" min="0" max="20" placeholder="e.g. 2" oninput="runPredictor()" style="width:100%;box-sizing:border-box;"></div>
+        <div><div class="input-label">Drink type</div><select id="pred-type" onchange="runPredictor()" style="width:100%;"><option value="">Any mix</option><option>Beer</option><option>Wine</option><option>Spirits</option><option>Cocktails</option><option>Shots</option><option>Seltzers</option></select></div>
+        <div><div class="input-label">Sugary?</div><select id="pred-sugary" onchange="runPredictor()" style="width:100%;"><option value="0">None</option><option value="1">Some</option><option value="2">Most</option></select></div>
+      </div>
+      <div id="predictor-result" style="border-radius:var(--radius);background:var(--bg2);border:1px solid var(--border);padding:14px;text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center;">
+        <span style="color:var(--text2);font-size:13px;">Fill in above ↑</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('breakdown')" style="padding:14px 16px;">
+      <div class="card-title amber" style="margin-bottom:0;">🍹 Drink &amp; Venue Breakdown</div>
+      <span class="chev">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="breakdown-body" style="padding:0 16px 16px;">
+      <div style="height:8px;"></div>
+      <div style="margin-bottom:14px;"><div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px;">By Type</div><div id="drink-breakdown"><div class="empty">No data yet.</div></div></div>
+      <div><div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px;">By Venue</div><div id="venue-breakdown"><div class="empty">No data yet.</div></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('dow')" style="padding:14px 16px;">
+      <div class="card-title teal" style="margin-bottom:0;">📅 Sessions by Day</div>
+      <span class="chev">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="dow-body" style="padding:0 16px 16px;">
+      <div style="height:8px;"></div>
+      <div class="dow-grid" id="dow-grid"></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('rules')" style="padding:14px 16px;">
+      <div class="card-title amber" style="margin-bottom:0;">💡 Rules of Thumb</div>
+      <span class="chev">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="rules-body" style="padding:0 16px 16px;">
+      <div style="height:8px;"></div>
+      <div class="kpi-row"><span class="kpi-name">Standard drink = 14g alcohol</span><span class="kpi-val" style="color:var(--text2);">~1hr to clear</span></div>
+      <div class="kpi-row"><span class="kpi-name">Water goal</span><span class="kpi-val" style="color:var(--teal);">1 glass per drink</span></div>
+      <div class="kpi-row"><span class="kpi-name">Eat before, not after</span><span class="kpi-val" style="color:var(--amber);">slows BAC rise</span></div>
+      <div class="kpi-row"><span class="kpi-name">Peak BAC timing</span><span class="kpi-val" style="color:var(--text2);">30–90 min after last drink</span></div>
+      <div class="kpi-row"><span class="kpi-name">Sleep impact</span><span class="kpi-val" style="color:var(--red);">-1hr per 2 drinks</span></div>
+    </div>
+  </div>
+
+  <!-- hidden compat elements -->
+  <div id="best-card" style="display:none;"><div id="best-night"></div></div>
+  <div id="worst-card" style="display:none;"><div id="worst-night"></div></div>
+  <div id="score-info-modal" class="modal-overlay" style="display:none;align-items:center;justify-content:center;"><div class="modal-sheet" style="max-height:60vh;"><div style="display:flex;justify-content:space-between;margin-bottom:12px;"><strong id="score-info-title"></strong><button onclick="document.getElementById('score-info-modal').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;">×</button></div><div id="score-info-body"></div></div></div>
+</div>
+<!-- HISTORY -->
+<div id="tab-history" class="section">
+
+  <!-- VIEW TOGGLE -->
+  <div style="display:flex;gap:0;border:1px solid var(--border-md);border-radius:var(--radius-pill);overflow:hidden;margin-bottom:12px;">
+    <button id="hv-cal" onclick="setHistoryView('calendar')" style="flex:1;padding:9px 0;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);background:var(--purple);color:#fff;transition:all .15s;">📅 Calendar</button>
+    <button id="hv-list" onclick="setHistoryView('list')" style="flex:1;padding:9px 0;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);background:var(--bg3);color:var(--text2);transition:all .15s;">📋 List</button>
+  </div>
+
+  <!-- CALENDAR VIEW -->
+  <div id="history-cal-view">
+    <div class="card" style="padding:14px 12px;">
+      <!-- Month nav -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <button onclick="calNav(-1)" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text1);padding:4px 8px;">‹</button>
+        <div id="cal-month-label" style="font-size:16px;font-weight:800;color:var(--text0);"></div>
+        <button onclick="calNav(1)" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text1);padding:4px 8px;">›</button>
+      </div>
+      <!-- Day of week headers -->
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;">
+        <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text3);">Su</div>
+        <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text3);">Mo</div>
+        <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text3);">Tu</div>
+        <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text3);">We</div>
+        <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text3);">Th</div>
+        <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text3);">Fr</div>
+        <div style="text-align:center;font-size:10px;font-weight:700;color:var(--text3);">Sa</div>
+      </div>
+      <!-- Calendar grid -->
+      <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;"></div>
+    </div>
+
+    <!-- Legend -->
+    <div style="display:flex;gap:12px;padding:0 4px;margin-bottom:8px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;border-radius:50%;background:var(--teal);"></div><span style="font-size:10px;color:var(--text2);">Good (0–1)</span></div>
+      <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;border-radius:50%;background:var(--amber);"></div><span style="font-size:10px;color:var(--text2);">Rough (2–3)</span></div>
+      <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;border-radius:50%;background:var(--red);"></div><span style="font-size:10px;color:var(--text2);">Bad (4–5)</span></div>
+      <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;border-radius:50%;background:var(--purple);opacity:.6;"></div><span style="font-size:10px;color:var(--text2);">No recovery</span></div>
+    </div>
+
+    <!-- Day detail panel -->
+    <div id="cal-detail" style="display:none;"></div>
+  </div>
+
+  <!-- LIST VIEW (hidden by default) -->
+  <div id="history-list-view" style="display:none;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div class="card-title" style="margin-bottom:0;">All Sessions</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;color:var(--text2);font-weight:600;">Sort:</span>
+          <select id="history-sort" onchange="setHistorySort(this.value)" style="font-size:12px;font-weight:600;padding:5px 8px;border-radius:var(--radius-sm);border:1px solid var(--border-md);background:var(--bg3);color:var(--text1);font-family:var(--font);cursor:pointer;">
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="drinks-desc">Most drinks</option>
+            <option value="drinks-asc">Fewest drinks</option>
+            <option value="hangover-desc">Worst hangover</option>
+            <option value="hangover-asc">Best hangover</option>
+            <option value="score-desc">Best recovery</option>
+            <option value="score-asc">Worst recovery</option>
+          </select>
+        </div>
+      </div>
+      <div id="session-list"><div class="empty">No completed sessions yet.</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- OPTIMAL -->
+<div id="tab-optimal" class="section"></div>
+<!-- PROFILE -->
+<div id="tab-profile" class="section">
+  <!-- PROFILE CARD — social style -->
+  <div class="card" style="padding:0;overflow:hidden;">
+
+    <!-- Banner / cover -->
+    <div id="prof-banner" style="height:80px;background:linear-gradient(135deg,var(--purple) 0%,var(--teal) 100%);position:relative;">
+      <button onclick="showBannerPicker()" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.35);border:none;border-radius:var(--radius-pill);padding:4px 10px;font-size:11px;color:#fff;cursor:pointer;font-family:var(--font);">Edit</button>
+    </div>
+
+    <!-- Avatar row — overlaps banner -->
+    <div style="padding:0 16px;position:relative;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-28px;margin-bottom:10px;">
+        <div style="position:relative;">
+          <div class="profile-avatar" id="prof-avatar" onclick="showAvatarPicker()" style="cursor:pointer;width:64px;height:64px;font-size:26px;border:3px solid var(--bg1);">?</div>
+          <div id="avatar-picker" style="display:none;position:absolute;left:0;top:72px;z-index:300;background:var(--bg1);border:1.5px solid var(--border);border-radius:16px;padding:14px;box-shadow:var(--shadow-md);width:260px;">
+            <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em;">Choose your avatar</div>
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;" id="avatar-grid"></div>
+            <button onclick="closeAvatarPicker()" style="width:100%;margin-top:12px;padding:8px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:13px;cursor:pointer;font-family:var(--font);">Cancel</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="openEditProfile()" style="padding:7px 16px;border-radius:var(--radius-pill);border:1px solid var(--border-md);background:var(--bg3);color:var(--text1);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);">Edit Profile</button>
+          <button onclick="go('settings')" style="padding:7px 12px;border-radius:var(--radius-pill);border:1px solid var(--border-md);background:var(--bg3);color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);">⚙️</button>
+        </div>
+      </div>
+
+      <!-- Display name + username -->
+      <div style="margin-bottom:4px;">
+        <div style="font-size:20px;font-weight:800;color:var(--text0);line-height:1.2;" id="prof-name">Your Name</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:2px;" id="prof-username-display">@username</div>
+      </div>
+
+      <!-- Bio -->
+      <div style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:12px;min-height:18px;" id="prof-bio-display"></div>
+
+      <!-- Stats row -->
+      <div style="display:flex;gap:0;border-top:1px solid var(--border);padding-top:12px;margin-bottom:4px;">
+        <div style="flex:1;text-align:center;cursor:pointer;" onclick="go('friends')">
+          <div style="font-size:18px;font-weight:800;color:var(--text0);" id="prof-friends-count">0</div>
+          <div style="font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Friends</div>
+        </div>
+        <div style="width:1px;background:var(--border);margin:0 4px;"></div>
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:18px;font-weight:800;color:var(--text0);" id="prof-sessions-count">0</div>
+          <div style="font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Sessions</div>
+        </div>
+        <div style="width:1px;background:var(--border);margin:0 4px;"></div>
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:18px;font-weight:800;color:var(--red);" id="prof-avg-hang">—</div>
+          <div style="font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Avg Hang</div>
+        </div>
+        <div style="width:1px;background:var(--border);margin:0 4px;"></div>
+        <div style="flex:1;text-align:center;">
+          <div style="font-size:18px;font-weight:800;color:var(--amber);" id="prof-avg-fun">—</div>
+          <div style="font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Avg Fun</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="modal-overlay" id="edit-profile-modal" onclick="if(event.target===this)closeEditProfile()" style="display:none;align-items:flex-end;justify-content:center;">
+    <div class="modal-sheet" style="max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div style="font-size:17px;font-weight:800;color:var(--text0);">Edit Profile</div>
+        <button onclick="closeEditProfile()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text2);">×</button>
+      </div>
+
+      <!-- Display name -->
+      <div style="margin-bottom:14px;">
+        <div class="input-label">Display name</div>
+        <input type="text" id="prof-name-input" placeholder="Your name" maxlength="40" style="width:100%;box-sizing:border-box;" oninput="updateProfilePreview()">
+        <div style="font-size:10px;color:var(--text3);margin-top:3px;">How your name appears to others</div>
+      </div>
+
+      <!-- Username -->
+      <div style="margin-bottom:14px;">
+        <div class="input-label">Username</div>
+        <div style="position:relative;">
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text2);font-size:14px;font-weight:600;">@</span>
+          <input type="text" id="prof-username-input" placeholder="username" maxlength="30"
+            style="width:100%;box-sizing:border-box;padding-left:28px;"
+            oninput="checkUsername(this.value)" autocapitalize="none" autocorrect="off" spellcheck="false">
+        </div>
+        <div id="username-status" style="font-size:11px;margin-top:4px;height:16px;"></div>
+        <div style="font-size:10px;color:var(--text3);margin-top:2px;">Letters, numbers, underscores only. Unique on this device.</div>
+      </div>
+
+      <!-- Bio -->
+      <div style="margin-bottom:20px;">
+        <div class="input-label">Bio <span style="font-weight:400;color:var(--text3);">(optional)</span></div>
+        <textarea id="prof-bio-input" placeholder="Tell your crew something about yourself…" maxlength="150"
+          style="width:100%;box-sizing:border-box;min-height:70px;resize:none;" oninput="updateProfilePreview()"></textarea>
+        <div style="font-size:10px;color:var(--text3);margin-top:2px;text-align:right;"><span id="bio-char-count">0</span>/150</div>
+      </div>
+
+      <!-- Personal info for BAC accuracy -->
+            <button onclick="saveProfileSocial()" style="width:100%;padding:13px;border-radius:var(--radius-sm);border:none;background:var(--purple);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);">Save Profile</button>
+      <button onclick="closeEditProfile();go('settings')" style="width:100%;padding:11px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);margin-top:8px;">⚙️ App Settings & Integrations →</button>
+    </div>
+  </div>
+  <!-- DRINK ORDER -->
+  <div class="card">
+    <div class="card-title purple">↕️ Drink Order &amp; Defaults
+      <span style="font-size:10px;font-weight:400;color:var(--text2);">— drag to reorder · tap to edit</span>
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.5;">Drag ⠿ to reorder. Tap a drink to set its default ABV, size, and style.</div>
+    <div id="drink-order-list"></div>
+  </div>
+
+  <!-- default drinks now in popup from drink order list -->
+  <div id="profile-stats" style="display:none;"></div>
+
+</div><!-- end tab-profile -->
+
+<!-- SETTINGS TAB -->
+<div id="tab-settings" class="section">
+
+  <!-- APP -->
+  <div class="card">
+    <div class="card-title purple" style="margin-bottom:14px;">📱 App</div>
+    <div class="field-row" style="margin-bottom:14px;">
+      <div><div class="field-label">Navigation</div><div class="field-sub">FAB menu or classic bottom bar</div></div>
+      <div style="display:flex;gap:6px;">
+        <button id="nav-opt-fab" onclick="setNavStyle('fab')" ontouchend="this.click();event.preventDefault();" style="padding:8px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);border:1px solid var(--border-md);background:var(--bg3);color:var(--text1);transition:all .15s;">FAB</button>
+        <button id="nav-opt-bar" onclick="setNavStyle('bar')" ontouchend="this.click();event.preventDefault();" style="padding:8px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);border:1px solid var(--border-md);background:var(--bg3);color:var(--text1);transition:all .15s;">Bar</button>
+      </div>
+    </div>
+    <div class="field-row" style="margin-bottom:14px;">
+      <div><div class="field-label">Appearance</div><div class="field-sub">Follows your device</div></div>
+      <div style="display:flex;gap:6px;">
+        <button id="theme-opt-auto"  onclick="setTheme('auto')"  style="padding:8px 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);border:1px solid var(--border-md);background:var(--bg3);color:var(--text1);transition:all .15s;">Auto</button>
+        <button id="theme-opt-dark"  onclick="setTheme('dark')"  style="padding:8px 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);border:1px solid var(--border-md);background:var(--bg3);color:var(--text1);transition:all .15s;">🌙</button>
+        <button id="theme-opt-light" onclick="setTheme('light')" style="padding:8px 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);border:1px solid var(--border-md);background:var(--bg3);color:var(--text1);transition:all .15s;">☀️</button>
+      </div>
+    </div>
+    <div class="field-row">
+      <div><div class="field-label">Session screen order</div><div class="field-sub">Change what appears first while logging</div></div>
+      <button onclick="openSessionReorder()" style="padding:8px 14px;border-radius:var(--radius-pill);border:1px solid var(--border-md);background:var(--bg3);color:var(--text1);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap;">Reorder ↕</button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div class="card">
+    <div class="card-title teal" style="margin-bottom:10px;">🔔 Notifications</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5;">In-app nudges during sessions. Tap ✕ to dismiss for the night.</div>
+    <div id="nudge-settings-list"></div>
+  </div>
+
+  <!-- PERSONAL INFO -->
+  <div class="card">
+    <div class="card-title amber" style="margin-bottom:12px;">📋 Personal Info</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">Used for BAC estimation. Weight and biological sex improve accuracy.</div>
+    <div class="profile-grid">
+      <div class="profile-field"><label>Age</label><input type="number" id="prof-age" placeholder="e.g. 28" min="13" max="120" onchange="validateProfile('age',this)"></div>
+      <div class="profile-field"><label>Biological sex</label><select id="prof-sex" onchange="saveProfile()"><option value="">Select…</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other / prefer not</option></select></div>
+      <div class="profile-field"><label>Height</label><input type="text" id="prof-height" placeholder='e.g. 5&apos;10"' onchange="saveProfile()"></div>
+      <div class="profile-field"><label>Weight (lbs)</label><input type="number" id="prof-weight" placeholder="e.g. 175" min="50" max="600" onchange="validateProfile('weight',this)"></div>
+    </div>
+    <div style="margin-top:10px;"><div class="input-label">Notes</div><textarea id="prof-notes" placeholder="Anything to remember about your patterns…" onchange="saveProfile()" style="min-height:50px;width:100%;box-sizing:border-box;"></textarea></div>
+  </div>
+
+  <!-- INTEGRATIONS -->
+  <div class="card">
+    <div class="card-title purple">🔗 Integrations</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.5;">Connect wearables to auto-fill recovery data — heart rate, HRV, and sleep pulled automatically the morning after.</div>
+
+    <!-- WHOOP -->
+    <div class="integration-card" id="whoop-card">
+      <div class="integration-header">
+        <div class="integration-logo" style="background:#000;color:#fff;">⚡</div>
+        <div>
+          <div class="integration-name">Whoop</div>
+          <div class="integration-status" id="whoop-status" style="color:var(--text2);">Not connected</div>
+        </div>
+      </div>
+      <div class="integration-data" id="whoop-data" style="display:none;"></div>
+      <button class="integration-btn connect" id="whoop-btn" onclick="connectWhoop()" style="margin-top:10px;">Connect Whoop</button>
+      <div style="font-size:11px;color:var(--text2);margin-top:8px;line-height:1.5;">Pulls: Recovery score · HRV · Resting HR · Sleep performance · Strain</div>
+    </div>
+
+    <!-- APPLE HEALTH -->
+    <div class="integration-card" id="health-card" style="margin-bottom:0;">
+      <div class="integration-header">
+        <div class="integration-logo" style="background:linear-gradient(135deg,#ff2d55,#ff6b6b);color:#fff;">❤️</div>
+        <div>
+          <div class="integration-name">Apple Health</div>
+          <div class="integration-status" id="health-status" style="color:var(--text2);">Requires native app</div>
+        </div>
+      </div>
+      <div class="integration-data" id="health-data" style="display:none;"></div>
+      <button class="integration-btn" id="health-btn" style="background:var(--bg2);color:var(--text2);border:1.5px solid var(--border-md);margin-top:10px;cursor:default;">Available in iOS app</button>
+      <div style="font-size:11px;color:var(--text2);margin-top:8px;line-height:1.5;">Will pull: Steps · Sleep · Resting HR · HRV · Blood oxygen · Respiratory rate</div>
+    </div>
+
+    <!-- GARMIN CONNECT -->
+    <div class="integration-card" id="garmin-card" style="margin-bottom:0;">
+      <div class="integration-header">
+        <div class="integration-logo" style="background:linear-gradient(135deg,#009cde,#0056a3);color:#fff;font-size:14px;font-weight:800;">G</div>
+        <div>
+          <div class="integration-name">Garmin Connect</div>
+          <div class="integration-status" id="garmin-status" style="color:var(--text2);">Not connected</div>
+        </div>
+      </div>
+      <div class="integration-data" id="garmin-data" style="display:none;"></div>
+      <button class="integration-btn connect" id="garmin-btn" onclick="connectGarmin()" style="margin-top:10px;">Connect Garmin</button>
+      <div style="font-size:11px;color:var(--text2);margin-top:8px;line-height:1.5;">Pulls: Body Battery · Stress · Resting HR · HRV · Sleep score · Steps · SpO2</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px;">Requires Garmin Connect OAuth — coming soon</div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="card">
+    <div class="card-title" style="color:var(--text2);">👤 Account</div>
+    <div id="account-info" style="margin-bottom:12px;"></div>
+    <button class="btn-secondary" id="auth-toggle-btn" onclick="toggleAuth()">Local Mode</button>
+  </div>
+
+  <!-- DATA -->
+  <div class="card">
+    <div class="card-title amber" style="margin-bottom:14px;">💾 Data</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5;">Export a full backup of all your sessions and settings, or wipe everything to start fresh.</div>
+    <button class="btn-secondary" onclick="exportData()" style="margin-bottom:10px;">📤 Export all data (JSON)</button>
+    <button class="btn-danger" onclick="clearData()">🗑️ Clear all data</button>
+  </div>
+
+  <!-- INFO -->
+  <div class="card">
+    <div class="card-title" style="color:var(--text2);margin-bottom:10px;">ℹ️ Info</div>
+    <button onclick="openScoreInfo('recovery')" style="width:100%;padding:11px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);text-align:left;">ⓘ How are scores calculated?</button>
+  </div>
+
+</div>
+
+
+<!-- FRIENDS -->
+<div id="tab-friends" class="section">
+
+  <!-- ADD FRIEND — compact row at top -->
+  <div class="card" style="padding:10px 14px;">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:14px;font-weight:700;color:var(--purple);">👥</span>
+      <input type="text" id="friend-name-input" placeholder="Add a friend…" style="flex:1;margin:0;padding:8px 10px;font-size:13px;" onkeydown="if(event.key==='Enter')addFriend()">
+      <button onclick="addFriend()" style="padding:8px 14px;border-radius:var(--radius-sm);border:none;background:var(--purple);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);flex-shrink:0;">+</button>
+    </div>
+  </div>
+
+  <!-- TOP 5 DRINKING BUDDIES -->
+  <div class="card">
+    <div class="card-title amber">🏆 Top 5 Drinking Buddies</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Ranked by sessions together, hangover avg, and fun score.</div>
+    <div id="friend-stats"><div class="empty">Tag friends in sessions to see stats.</div></div>
+  </div>
+
+  <!-- SOCIAL SESSIONS -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="card-title teal" style="margin-bottom:0;">🍻 Social Sessions</div>
+      <select id="friend-filter" onchange="refreshFriendsTab()" style="font-size:12px;padding:5px 8px;border-radius:var(--radius-sm);border:1px solid var(--border-md);background:var(--bg2);color:var(--text1);font-family:var(--font);">
+        <option value="">All friends</option>
+      </select>
+    </div>
+    <div id="friend-sessions"><div class="empty">Tag friends in sessions to see history.</div></div>
+  </div>
+
+  <!-- FUN SOCIAL STATS -->
+  <div class="card">
+    <div class="card-title purple">✨ Fun Stats</div>
+    <div id="fun-social-stats"><div class="empty">Log sessions with friends to see fun stats.</div></div>
+  </div>
+
+  <!-- MOST FUN NIGHTS -->
+  <div class="card">
+    <div class="card-title amber">🌟 Most Fun Nights</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:10px;">Ranked by fun rating + duration + social score.</div>
+    <div id="fun-nights-ranking"><div class="empty">Rate your nights in recovery to rank them.</div></div>
+  </div>
+
+  <!-- TOP VENUES -->
+  <div class="card">
+    <div class="card-title teal">📍 Your Social Spots</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:10px;">Venues ranked by avg fun score.</div>
+    <div id="fun-venues"><div class="empty">Log venues in sessions to see rankings.</div></div>
+  </div>
+
+  <!-- CREW LIST — collapsible, at bottom -->
+  <div class="card" style="padding:0;">
+    <div class="collapsible-header" onclick="toggleSection('crew-list')" style="padding:12px 16px;">
+      <div style="font-size:13px;font-weight:700;color:var(--text1);">👥 Manage Crew</div>
+      <span class="chev" style="font-size:13px;">▼</span>
+    </div>
+    <div class="collapsible-body closed" id="crew-list-body" style="padding:0 16px 14px;">
+      <div style="height:8px;"></div>
+      <div id="friends-list"><div class="empty">No friends yet — add one above.</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MORE TAB -->
+<div id="tab-more" class="section">
+
+  <!-- REPORT CARD -->
+  <div class="card" style="border-color:rgba(45,212,160,.25);">
+    <div class="card-title teal">📊 Monthly Report Card</div>
+    <div class="report-month-nav">
+      <button class="report-month-btn" onclick="reportPrev()">‹</button>
+      <div class="report-month-label" id="report-month-label">—</div>
+      <button class="report-month-btn" onclick="reportNext()">›</button>
+    </div>
+    <div id="report-card-body"><div class="empty">No data for this month.</div></div>
+    <button class="report-share-btn" onclick="shareReport()">📸 Copy Report Card Text</button>
+  </div>
+
+  <!-- STREAKS -->
+  <div class="card">
+    <div class="card-title amber">🔥 Streaks &amp; Records</div>
+    <div class="streak-grid" id="streak-grid">
+      <div class="streak-card"><div class="streak-val" id="streak-clean">—</div><div class="streak-label">Clean streak</div></div>
+      <div class="streak-card"><div class="streak-val" id="streak-water">—</div><div class="streak-label">Water goal streak</div></div>
+      <div class="streak-card"><div class="streak-val" id="streak-sessions">—</div><div class="streak-label">Total sessions</div></div>
+    </div>
+    <div style="font-size:10px;color:var(--text2);margin-top:6px;">Clean streak = consecutive sessions with hangover ≤ 1. Water goal = glasses ≥ drinks.</div>
+  </div>
+
+  <!-- PERSONAL RECORDS -->
+  <div class="card">
+    <div class="card-title purple">🏅 Personal Records</div>
+    <div class="kpi-row"><span class="kpi-name">Best optimal score</span><span class="kpi-val" id="pr-score" style="color:var(--teal);">—</span></div>
+    <div class="kpi-row"><span class="kpi-name">Longest session</span><span class="kpi-val" id="pr-duration">—</span></div>
+    <div class="kpi-row"><span class="kpi-name">Most drinks in a night</span><span class="kpi-val" id="pr-drinks" style="color:var(--amber);">—</span></div>
+    <div class="kpi-row"><span class="kpi-name">Most venues in a night</span><span class="kpi-val" id="pr-bars">—</span></div>
+    <div class="kpi-row"><span class="kpi-name">Best sleep after drinking</span><span class="kpi-val" id="pr-sleep" style="color:var(--purple);">—</span></div>
+    <div class="kpi-row"><span class="kpi-name">Cleanest month (avg hang)</span><span class="kpi-val" id="pr-month" style="color:var(--teal);">—</span></div>
+  </div>
+
+  <!-- ACHIEVEMENTS -->
+  <div class="card">
+    <div class="card-title amber">🏆 Achievements</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:12px;">Dimmed = locked. Keep logging to unlock!</div>
+    <div class="ach-grid" id="ach-grid"></div>
+  </div>
+
+</div>
+
+
+
+</div>
+<!-- BOTTOM NAV BAR (shown when user switches in profile) -->
+<nav class="bottom-nav-bar" id="bottom-nav-bar">
+  <button class="bnb-btn" id="bnb-session"  onclick="go('session')">🌙<span>Session</span></button>
+  <button class="bnb-btn" id="bnb-recovery" onclick="go('recovery')">😴<span>Recovery</span></button>
+  <button class="bnb-btn" id="bnb-stats"    onclick="go('stats')">📊<span>Stats</span></button>
+  <button class="bnb-btn" id="bnb-history" onclick="go('history')">📋<span>History</span></button>
+  <button class="bnb-btn" id="bnb-more-bar" onclick="toggleMoreMenu()">☰<span>More</span></button>
+</nav>
+
+<!-- MORE MENU OVERLAY -->
+<div id="more-menu-overlay" onclick="closeMoreMenu()" style="display:none;position:fixed;inset:0;z-index:198;background:rgba(0,0,0,.4);"></div>
+
+<!-- MORE MENU POPUP -->
+<div id="more-menu-popup" style="display:none;position:fixed;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:0;right:0;z-index:199;background:var(--bg1);border-radius:20px 20px 0 0;border-top:1px solid var(--border);padding:12px 8px 8px;box-shadow:0 -4px 24px rgba(0,0,0,.18);">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+    <button class="more-menu-btn" onclick="goMore('friends')">🎉<span>Social</span></button>
+    <button class="more-menu-btn" onclick="goMore('more')">🎖️<span>Milestones</span></button>
+    <button class="more-menu-btn" onclick="goMore('profile')">👤<span>Profile</span></button>
+    <button class="more-menu-btn" onclick="goMore('settings')">⚙️<span>Settings</span></button>
+  </div>
+</div>
+
+<!-- INTENTION MODAL -->
+<div class="modal-overlay" id="goal-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeGoalModal()">✕</button>
+    <div class="modal-title">🎯 Set Tonight's Goal</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:16px;">Set a goal before you go out. We'll show how you tracked against it after.</div>
+    <div class="input-label">Drink limit (max drinks)</div>
+    <input type="number" id="int-drinks" placeholder="e.g. 5" style="margin-bottom:10px;" min="0" max="30">
+    <div class="input-label">Water goal (glasses)</div>
+    <input type="number" id="int-water" placeholder="e.g. 4" style="margin-bottom:10px;" min="0" max="30">
+    <div class="input-label">Plan to eat before drinking?</div>
+    <select id="int-food" style="margin-bottom:10px;">
+      <option value="">— select —</option>
+      <option value="1">Light snack</option>
+      <option value="2">Half meal</option>
+      <option value="3">Full meal</option>
+      <option value="4">Feast</option>
+    </select>
+    <div class="input-label">Target end time (home by)</div>
+    <input type="time" id="int-endtime" style="margin-bottom:16px;">
+    <div class="input-label">Any other goals?</div>
+    <textarea id="int-notes" placeholder="e.g. stick to beer, no shots, drink water between each drink…" style="margin-bottom:16px;"></textarea>
+    <button class="btn-primary" onclick="saveGoal()">Save Goal &amp; Start Session</button>
+    <button class="btn-secondary" onclick="closeGoalModal()">Skip for now</button>
+  </div>
+</div>
+
+<!-- SCORE INFO MODAL -->
+<div class="modal-overlay" id="score-info-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeScoreInfo()">✕</button>
+    <div class="modal-title" id="score-info-title">How scores work</div>
+    <div id="score-info-body"></div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Edit Session</div>
+    <div id="edit-body"></div>
+  </div>
+</div>
+<div class="toast" id="toast">saved</div>
+
+
+<script src="/src/js/app.js"></script>
+
+<!-- DRINK DETAIL MODAL -->
+<div class="modal-overlay" id="drink-detail-modal">
+  <div class="modal-sheet" style="max-height:85vh;overflow-y:auto;">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeDrinkModal()">✕</button>
+    <div class="modal-title" id="ddm-title">Add Drink</div>
+    <input type="hidden" id="ddm-type">
+    <input type="hidden" id="ddm-edit-id">
+
+    <!-- Subtype / Style -->
+    <div id="ddm-subtype-row" style="margin-bottom:12px;">
+      <div class="input-label">Style</div>
+      <select id="ddm-subtype" style="width:100%;"></select>
+    </div>
+
+    <!-- Custom name (Other) -->
+    <div id="ddm-name-row" style="margin-bottom:12px;display:none;">
+      <div class="input-label">Name</div>
+      <input type="text" id="ddm-name" placeholder="e.g. Sake, Mead, Claw…" style="width:100%;">
+    </div>
+
+    <!-- Size (dropdown) -->
+    <div id="ddm-size-row" style="margin-bottom:12px;">
+      <div class="input-label">Size</div>
+      <select id="ddm-size" style="width:100%;"></select>
+    </div>
+
+    <!-- Size (manual oz — Other type) -->
+    <div id="ddm-size-oz-row" style="margin-bottom:12px;display:none;">
+      <div class="input-label">Size (fl oz)</div>
+      <input type="number" id="ddm-size-oz" placeholder="e.g. 12" min="0.5" max="64" step="0.5" style="width:100%;">
+    </div>
+
+    <!-- ABV -->
+    <div style="margin-bottom:6px;">
+      <div class="input-label">ABV %</div>
+      <input type="number" id="ddm-abv" step="0.1" min="0" max="99" placeholder="Default" style="width:100%;">
+      <div id="ddm-abv-hint" style="font-size:11px;color:var(--text2);margin-top:4px;"></div>
+    </div>
+
+    <div style="margin-top:4px;padding:10px;background:var(--bg2);border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:16px;">
+      <div style="font-size:11px;color:var(--text2);line-height:1.5;">
+        ⚠️ ABV is used for BAC estimation. Enter the actual ABV from the label for best accuracy. Leave blank to use the category default.
+      </div>
+    </div>
+
+    <button onclick="saveDrinkEntry()" style="width:100%;padding:14px;border-radius:var(--radius-pill);border:none;background:var(--purple);color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font);">Save Drink</button>
+    <button onclick="closeDrinkModal()" style="width:100%;padding:12px;border-radius:var(--radius-pill);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;font-family:var(--font);margin-top:8px;">Cancel</button>
+  </div>
+</div>
+
+<!-- DRINK DEFAULTS POPUP MODAL -->
+<div class="modal-overlay" id="drink-defaults-modal" onclick="if(event.target===this)closeDrinkDefaultsModal()" style="display:none;align-items:flex-end;justify-content:center;">
+  <div class="modal-sheet" style="max-height:85vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div id="ddm-defaults-title" style="font-size:17px;font-weight:800;color:var(--text0);"></div>
+      <button onclick="closeDrinkDefaultsModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text2);padding:0 4px;">×</button>
+    </div>
+    <div id="ddm-defaults-body" style="padding-top:8px;"></div>
+  </div>
+</div>
+
+<!-- SESSION PREVIEW MODAL -->
+<div class="modal-overlay" id="session-preview-modal" onclick="if(event.target===this)closeSessionPreview()" style="display:none;align-items:flex-end;justify-content:center;">
+  <div class="modal-sheet" style="max-height:80vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="font-size:17px;font-weight:800;color:var(--text0);">Session Details</div>
+      <button onclick="closeSessionPreview()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text2);padding:0 4px;">×</button>
+    </div>
+    <div id="session-preview-body"></div>
+  </div>
+</div>
+
+<!-- SESSION REORDER MODAL -->
+<div class="modal-overlay" id="session-reorder-modal" onclick="if(event.target===this)closeSessionReorder()" style="display:none;align-items:flex-end;justify-content:center;">
+  <div class="modal-sheet" style="max-height:80vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="font-size:17px;font-weight:800;color:var(--text0);">Session Screen Order</div>
+      <button onclick="closeSessionReorder()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text2);padding:0 4px;">×</button>
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:14px;">Drag to reorder. Changes apply immediately when logging.</div>
+    <div id="session-section-list"></div>
+    <button onclick="resetSessionOrder()" style="width:100%;margin-top:14px;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:13px;cursor:pointer;font-family:var(--font);">Reset to default</button>
+  </div>
+</div>
+
+<!-- NAV FAB OVERLAY -->
+
+
+<!-- NAV FAB -->
+<div class="nav-fab-overlay" id="nav-fab-overlay" onclick="closeNavFab()"></div>
+<div class="nav-fab-wrap" id="nav-fab-wrap">
+  <div class="nav-fab-menu" id="nav-fab-menu">
+
+    <!-- Quick log (only when session live) -->
+    <div id="quick-log-items" style="display:none;flex-direction:column;gap:7px;align-items:flex-end;">
+      <div class="nav-fab-item">
+        <div class="nav-fab-chip">+1 Drink</div>
+        <button class="nav-fab-circle" style="background:var(--purple);font-size:18px;" onclick="quickDrink()">🍹</button>
+      </div>
+      <div class="nav-fab-item">
+        <div class="nav-fab-chip">+1 Water</div>
+        <button class="nav-fab-circle" style="background:var(--teal);font-size:18px;" onclick="quickWater()">💧</button>
+      </div>
+      <div class="nav-fab-divider"></div>
+    </div>
+
+    <!-- Nav items -->
+    <div class="nav-fab-item" onclick="goFab('session')">
+      <div class="nav-fab-chip" id="nav-chip-session">🌙 Session</div>
+      <button class="nav-fab-circle" id="nav-circle-session">🌙</button>
+    </div>
+    <div class="nav-fab-item" onclick="goFab('recovery')">
+      <div class="nav-fab-chip" id="nav-chip-recovery">😴 Recovery</div>
+      <button class="nav-fab-circle" id="nav-circle-recovery">😴</button>
+    </div>
+    <div class="nav-fab-item" onclick="goFab('stats')">
+      <div class="nav-fab-chip" id="nav-chip-stats">📊 Stats</div>
+      <button class="nav-fab-circle" id="nav-circle-stats">📊</button>
+    </div>
+    <div class="nav-fab-item" onclick="goFab('history')">
+      <div class="nav-fab-chip" id="nav-chip-history">📋 History</div>
+      <button class="nav-fab-circle" id="nav-circle-history">📋</button>
+    </div>
+
+    <div class="nav-fab-item" onclick="goFab('friends')">
+      <div class="nav-fab-chip" id="nav-chip-friends">🎉 Social</div>
+      <button class="nav-fab-circle" id="nav-circle-friends">👥</button>
+    </div>
+    <div class="nav-fab-item" onclick="goFab('more')">
+      <div class="nav-fab-chip" id="nav-chip-more">🎖️ Milestones</div>
+      <button class="nav-fab-circle" id="nav-circle-more">🎖️</button>
+    </div>
+    <div class="nav-fab-item" onclick="goFab('profile')">
+      <div class="nav-fab-chip" id="nav-chip-profile">👤 Profile</div>
+      <button class="nav-fab-circle" id="nav-circle-profile">👤</button>
+    </div>
+
+  </div>
+  <button class="nav-fab-trigger" id="nav-fab-trigger" onclick="toggleNavFab()">☰</button>
+</div>
+
+</body>
+</html>

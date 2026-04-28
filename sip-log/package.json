@@ -1,0 +1,14 @@
+{
+  "name": "drink-smart",
+  "version": "1.0.0",
+  "description": "Track, analyze, and optimize your social drinking",
+  "scripts": {
+    "dev": "npx serve . -p 5173",
+    "build:ios": "npx vite build"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "serve": "^14.0.0"
+  },
+  "dependencies": {}
+}
